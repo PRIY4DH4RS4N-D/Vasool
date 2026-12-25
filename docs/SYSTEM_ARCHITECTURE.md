@@ -1,0 +1,2 @@
+﻿# Modular migration
+Flask and Jinja serve browser forms. app.py owns invoice and expense workflows, engine.py handles dated balances, model.py fits the synthetic regressor. Extend these boundaries with identity, ledger and scenario services before moving clients to versioned APIs. SQLite is local storage. Target managed PostgreSQL with private networking, row policies, managed secrets and encrypted backups before hosting.

@@ -1,0 +1,13 @@
+﻿{% extends "base.html" %}{% from "forms.html" import token with context %}
+{% block content %}
+<h1>Business workspace</h1><p>Manage INR receivables and obligations in India Standard Time. Forecasts use a synthetic model.</p>
+<div class="overview">
+{% if session.email %}
+<section class="panel"><h2>{{session.email}}</h2>
+{% for m in g.memberships %}<form method="post" action="/switch">{{token()}}<button name="workspace" value="{{m.workspace}}">{{m.name}} · {{m.role}}</button></form>{% endfor %}
+<form method="post" action="/logout">{{token()}}<button class="secondary">Sign out</button></form></section>
+<section class="panel"><h2>Create organization</h2><form method="post" action="/organization">{{token()}}<label>Business name<input name="name" required></label><label>Opening cash · INR<input name="opening" value="0" required></label><button>Create workspace</button></form></section>
+{% if g.role=='Owner' %}<section class="panel"><h2>Add registered member</h2><form method="post" action="/members">{{token()}}<label>Account email<input type="email" name="email" required></label><label>Access<select name="role"><option>Auditor</option><option>Finance</option></select></label><button>Grant access</button></form></section>{% endif %}
+{% else %}
+{% for title,mode in [('Sign in','login'),('Create account','register')] %}<section class="panel"><h2>{{title}}</h2><form method="post">{{token()}}<label>Email<input type="email" name="email" required></label><label>Password · 12 characters minimum<input type="password" name="password" minlength="12" required></label><button name="mode" value="{{mode}}">{{title}}</button></form></section>{% endfor %}
+{% endif %}</div>{% endblock %}

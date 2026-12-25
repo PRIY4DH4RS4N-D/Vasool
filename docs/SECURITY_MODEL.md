@@ -1,0 +1,2 @@
+﻿# Trust boundaries
+Anonymous sessions own isolated sample data. Registered organizations require a session membership check on each request. Owner controls membership and cash settings. Finance can reconcile. Auditors have read access. Keep the service local until independent isolation testing, MFA, rate limits, encryption, session revocation and incident response review. Never use customer data in sample accounts.

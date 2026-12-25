@@ -1,0 +1,62 @@
+﻿"""Run from the repository root using python -m unittest discover -s tests -p browser.py."""
+
+import tempfile
+import unittest
+from threading import Thread
+from pathlib import Path
+from werkzeug.serving import make_server
+from playwright.sync_api import sync_playwright
+from app import create_app
+
+
+class Browser(unittest.TestCase):
+    def test_round_trip(self):
+        with tempfile.TemporaryDirectory() as directory, sync_playwright() as pw:
+            server = make_server(
+                "127.0.0.1",
+                0,
+                create_app({"DATABASE": str(Path(directory) / "web.sqlite")}),
+            )
+            worker = Thread(target=server.serve_forever, daemon=True)
+            worker.start()
+            try:
+                browser = pw.chromium.launch()
+                for width in (1366, 390):
+                    page = browser.new_page(viewport={"width": width, "height": 880})
+                    page.set_default_timeout(4000)
+                    url = f"http://127.0.0.1:{server.server_port}"
+                    page.goto(url)
+                    page.get_by_text("projected shortfall").wait_for()
+                    self.assertTrue(
+                        page.evaluate(
+                            "document.documentElement.scrollWidth<=innerWidth"
+                        )
+                    )
+                    page.goto(url + "/twin")
+                    page.locator('[name="expense"]').fill("5000")
+                    page.get_by_text("Compare paths").click()
+                    page.get_by_text("Scenario expense").wait_for()
+                    page.goto(url)
+                    for buyer in ["Sri Murugan", "Kavya"]:
+                        page.locator(".chase li").filter(has_text=buyer).get_by_role(
+                            "link"
+                        ).click()
+                        page.locator("#language").select_option("ta")
+                        page.locator("#approve").check()
+                        self.assertTrue(page.locator("#copy").is_enabled())
+                        page.get_by_text("Record simulated payment").click()
+                    page.get_by_text("Cash stays at or above zero").wait_for()
+                    page.goto(url + "/account")
+                    form = page.locator("form").last
+                    form.locator("[name=email]").fill(f"user{width}@example.test")
+                    form.locator("[name=password]").fill("example-test-password")
+                    form.locator("button").click()
+                    page.locator("[name=name]").fill("Example business")
+                    page.get_by_text("Create workspace").click()
+                    page.get_by_text("Example business · Owner").wait_for()
+                    page.close()
+                browser.close()
+            finally:
+                server.shutdown()
+                server.server_close()
+                worker.join()

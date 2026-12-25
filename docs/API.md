@@ -1,0 +1,4 @@
+﻿# Browser routes and API
+GET / loads the session workspace. GET /account and POST /account handle registration and sign-in. POST /organization, /switch, /members and /logout manage access. POST /business sets opening cash. POST /invoices and /invoices/import create invoices. POST /payables and /payables/<id>/remove manage obligations. GET /reminder?ref=... opens the composer. POST /policy updates contact eligibility. POST /simulate is sample-only. POST /receipt accepts a unique token, total and share:<invoice reference> amounts in INR. Browser forms require the session CSRF field.
+GET /twin accepts delay:<reference> in days, buffer, day and expense. GET /api/v1/balance returns balance_paise, currency and sample. GET /health probes SQLite.
+POST /sandbox/link issues a 15-minute sample checkout. GET and POST /checkout/<link> present and complete it. POST /sandbox/event expects a raw test token and X-Test-Signature. This protocol is for local testing only.

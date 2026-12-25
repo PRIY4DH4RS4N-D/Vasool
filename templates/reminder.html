@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Review reminder | Vasool{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('dashboard', _anchor='invoices') }}">← Back to invoices</a>
+<div class="heading"><div><p class="eyebrow">{{ invoice.reference }}</p><h1>{{ invoice.customer }}</h1></div>
+<span class="date">{{ invoice.remaining|money }} outstanding</span></div>
+<div class="overview">
+  <section class="panel">
+    {% if invoice.state=='Eligible' and g.role!='Auditor' %}<h2>Review reminder</h2>
+    <p class="muted">Edit the draft and approve it before copying.</p>
+    <label>Language<select id="language"><option value="en">English</option><option value="ta">Tamil</option><option value="hi">Hindi</option></select></label>
+    <label for="message">Message</label><textarea id="message" rows="6" data-customer="{{ invoice.customer }}" data-reference="{{ invoice.reference }}" data-amount="{{ invoice.remaining|money }}">Hello {{ invoice.customer }}, a quick reminder that {{ invoice.remaining|money }} is outstanding on invoice {{ invoice.reference }}. Could you confirm your expected payment date? Thank you.</textarea>
+    <label class="check"><input type="checkbox" id="approve"> I approve this message</label>
+    <button id="copy" disabled>Copy reminder</button><p id="copy-status" role="status"></p>
+{% else %}<p>Reminder unavailable ? {{invoice.state}} ? {{g.role}}</p>{% endif %}</section>
+{% if not g.org %}<section class="panel">
+<form action="/sandbox/link" method="post"><input type="hidden" name="csrf" value="{{session.csrf}}"><input type="hidden" name="reference" value="{{invoice.reference}}"><button>Create sandbox payment link</button></form>
+    <p class="eyebrow">TEST PAYMENT</p><h2>Simulate UPI collection</h2>
+    <p class="muted">Record a full or partial demo payment to see how an earlier collection changes projected cash. This action uses simulated funds.</p>
+    <form method="post" action="{{ url_for('simulate') }}">
+      <input type="hidden" name="csrf" value="{{ session.csrf }}">
+      <input type="hidden" name="reference" value="{{ invoice.reference }}">
+      <input type="hidden" name="action" value="{{ action }}">
+      <label>Amount (INR)<input type="number" name="amount" min="0.01" max="{{ '%.2f'|format(invoice.remaining / 100) }}" step="0.01" value="{{ '%.2f'|format(invoice.remaining / 100) }}" required></label>
+      <button>Record simulated payment</button>
+    </form>
+  </section>{% else %}<section class="panel"><h2>Collection estimate</h2>{{invoice.expected}} ? {{invoice.reason}}<p><a href="/#ledger">View payments</a></p></section>{% endif %}
+</div>
+{% endblock %}

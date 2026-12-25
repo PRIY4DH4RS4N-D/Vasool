@@ -1,0 +1,11 @@
+﻿services:
+  web:
+    build: .
+    environment:
+      VASOOL_SECRET: ${VASOOL_SECRET:?Provide a persistent session secret}
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - data:/service/instance
+volumes:
+  data: {}

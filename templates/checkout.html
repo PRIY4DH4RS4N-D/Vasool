@@ -1,0 +1,5 @@
+﻿<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vasool sandbox</title><link rel="stylesheet" href="/static/style.css"></head><body><main><section class="panel"><p class="eyebrow">VASOOL · LOCAL SANDBOX</p><h1>{{record.amount|money}}</h1><p>Invoice {{record.reference}} · Simulated funds only</p>
+{% if issued %}<a href="/checkout/{{link}}">Open test checkout · expires in 15 minutes</a>
+{% elif record.remaining==0 %}<p>Demo receipt reconciled</p>
+{% elif record.remaining!=record.amount %}<p>Balance changed. Request a new link.</p>
+{% else %}<form method="post"><button>Simulate successful checkout</button></form>{% endif %}<p><a href="/">Dashboard</a></p></section></main></body></html>

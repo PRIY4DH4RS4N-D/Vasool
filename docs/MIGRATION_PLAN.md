@@ -1,0 +1,2 @@
+﻿# Upgrade and recovery
+Stop writers. Save the instance directory including SQLite WAL files and preserve the signing secret. Test on a copy first. Startup applies additive SQL 001. Keep the original source and snapshot together. To roll back stop writes, export any new activity for reconciliation, restore the snapshot and matching code, run integrity_check and compare totals before reopening. Next move to PostgreSQL after migration and parity tests, then replace browser routes incrementally.

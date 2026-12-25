@@ -1,0 +1,8 @@
+﻿<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Vasool · Cashflow intelligence{% endblock %}</title>
+<link rel="stylesheet" href="/static/style.css"><script defer src="/static/app.js"></script></head>
+<body><aside><a class="brand" href="/">◒ Vasool</a><button id="toggle" aria-label="Toggle navigation">☰</button>
+<nav>{% for path,name in [('/','Overview'),('/twin','Digital Twin'),('/#invoices','Receivables'),('/#payables','Payables'),('/#ledger','Payments'),('/#audit','Audit trail'),('/account','Workspace')] %}<a href="{{path}}" class="{{'selected' if path==request.path}}">{{name}}</a>{% endfor %}</nav></aside>
+<main><header><a href="/account">{{g.org or 'Greenfield Electricals'}} · {{g.role}}</a><span>{{'Synthetic predictions' if g.org else 'Synthetic demo'}}</span></header>
+{% for message in get_flashed_messages() %}<p class="notice" role="status">{{message}}</p>{% endfor %}
+{% block content %}{% endblock %}</main></body></html>

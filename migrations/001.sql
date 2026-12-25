@@ -1,0 +1,11 @@
+﻿CREATE TABLE IF NOT EXISTS accounts(email TEXT PRIMARY KEY, password TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS organizations(workspace TEXT PRIMARY KEY REFERENCES workspaces(id), name TEXT NOT NULL, currency TEXT DEFAULT 'INR', zone TEXT DEFAULT 'Asia/Kolkata');
+CREATE TABLE IF NOT EXISTS members(workspace TEXT REFERENCES organizations(workspace), email TEXT REFERENCES accounts(email), role TEXT CHECK(role IN ('Owner','Finance','Auditor')), PRIMARY KEY(workspace,email));
+CREATE TABLE IF NOT EXISTS receipts(workspace TEXT REFERENCES workspaces(id), token TEXT, amount INTEGER NOT NULL CHECK(amount>0), origin TEXT NOT NULL, created TEXT DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY(workspace,token));
+CREATE TABLE IF NOT EXISTS allocations(workspace TEXT, token TEXT, reference TEXT, amount INTEGER CHECK(amount>0), PRIMARY KEY(workspace,token,reference), FOREIGN KEY(workspace,token) REFERENCES receipts(workspace,token), FOREIGN KEY(workspace,reference) REFERENCES invoices(workspace,reference));
+CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY, workspace TEXT REFERENCES workspaces(id), actor TEXT, action TEXT, resource TEXT, created TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS policy(workspace TEXT, reference TEXT, state TEXT, PRIMARY KEY(workspace,reference), FOREIGN KEY(workspace,reference) REFERENCES invoices(workspace,reference));
+CREATE INDEX IF NOT EXISTS expenses_by_org ON payables(workspace,due);
+CREATE INDEX IF NOT EXISTS audit_by_org ON audit(workspace,id);
+CREATE INDEX IF NOT EXISTS receipts_by_org ON receipts(workspace,created);
+CREATE TABLE IF NOT EXISTS links(digest TEXT PRIMARY KEY, workspace TEXT, reference TEXT, amount INTEGER, expires INTEGER, FOREIGN KEY(workspace,reference) REFERENCES invoices(workspace,reference));

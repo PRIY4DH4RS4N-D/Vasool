@@ -1,0 +1,11 @@
+﻿{% extends "base.html" %}{% block content %}
+<h1>Cashflow Digital Twin</h1><p>Explore changes without posting transactions. Early and late paths use the synthetic model’s range endpoints.</p>
+<section class="panel"><form><div class="actions">
+{% for i in items %}<label>{{i.customer}} · {{i.reference}} · shift days<input type="number" min="-365" max="365" name="delay:{{i.reference}}" value="{{i.delay}}"></label>{% endfor %}
+<label>Cash buffer ₹<input name="buffer" value="{{request.args.get('buffer',0)}}"></label>
+<label>Extra expense ₹<input name="expense" value="{{request.args.get('expense',0)}}"></label>
+<label>Expense date<input type="date" name="day" value="{{day}}"></label></div>
+<button>Compare paths</button> <a href="/twin">Reset</a></form></section>
+<section class="panel section"><h2>{{lines[1]|min|money}} minimum · {{lines[1]|select('lt',buffer)|list|length}} days below buffer</h2>
+<div class="scroll"><table><tr><th>Day / events</th><th>Original</th><th>Early</th><th>Expected</th><th>Late</th><th>Change</th></tr>
+{% for d,value in base %}{% set n=loop.index0 %}<tr><td>{{d}}{% for i in items if i.expected==d %}<small>{{i.reference}} +{{i.remaining|money}}</small>{% endfor %}{% for e in expenses if e.due==d or (d==today and e.due<today) %}<small>{{e.name}} −{{e.amount|money}}</small>{% endfor %}</td><td>{{value|money}}</td>{% for line in lines %}<td class="{{'negative' if line[n]<buffer}}">{{line[n]|money}}</td>{% endfor %}<td>{{(lines[1][n]-value)|money}}</td></tr>{% endfor %}</table></div></section>{% endblock %}
