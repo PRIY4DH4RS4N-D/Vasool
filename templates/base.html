@@ -1,8 +1,10 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{% block title %}Vasool · Cashflow intelligence{% endblock %}</title>
-<link rel="stylesheet" href="/static/style.css"><script defer src="/static/app.js"></script></head>
-<body><aside><a class="brand" href="/">◒ Vasool</a><button id="toggle" aria-label="Toggle navigation">☰</button>
-<nav>{% for path,name in [('/','Overview'),('/twin','Digital Twin'),('/#invoices','Receivables'),('/#payables','Payables'),('/#ledger','Payments'),('/#audit','Audit trail'),('/account','Workspace')] if not config.PUBLIC_DEMO or path!='/account' %}<a href="{{path}}" class="{{'selected' if path==request.path}}">{{name}}</a>{% endfor %}</nav></aside>
-<main><header><a href="{{ '/' if config.PUBLIC_DEMO else '/account' }}">{{g.org or 'Greenfield Electricals'}} · {{g.role}}</a><span>{% if config.PUBLIC_DEMO %}Temporary demo ? Use fictional data only{% else %}{{'Synthetic predictions' if g.org else 'Synthetic demo'}}{% endif %}</span></header>
+<link rel="stylesheet" href="/static/style.css"><script defer src="/static/lucide.min.js"></script>
+{% if request.path in ['/','/twin'] %}<script defer src="/static/echarts.min.js"></script>{% endif %}
+<script defer src="/static/visual.js"></script><script defer src="/static/app.js"></script></head>
+<body><aside><a class="brand" href="/"><i data-lucide="chart-no-axes-combined"></i> Vasool</a><button id="toggle" aria-label="Toggle navigation">☰</button>
+<nav>{% for path,name in [('/','Overview'),('/twin','Digital Twin'),('/#invoices','Receivables'),('/#payables','Payables'),('/#ledger','Payments'),('/#audit','Audit trail'),('/account','Workspace'),('/product','About Vasool')] if not config.PUBLIC_DEMO or path!='/account' %}<a href="{{path}}" class="{{'selected' if path==request.path}}"><i data-lucide="{{['layout-dashboard','split','files','calendar-days','wallet','history','settings','info'][loop.index0]}}"></i>{{name}}</a>{% endfor %}</nav></aside>
+<main><dialog id="drawer"><form method="dialog"><button class="secondary">Close · Esc</button></form><div id="detail"></div></dialog><header><a href="{{ '/' if config.PUBLIC_DEMO else '/account' }}">{{g.judge or g.org or 'Greenfield Electricals'}} · {{'Judge demo' if g.judge else g.role}}</a><span>{% if config.PUBLIC_DEMO %}Temporary demo · Use fictional data only{% else %}{{'Synthetic predictions' if g.org else 'Synthetic demo'}}{% endif %}</span><button id="command" class="secondary">Search · Ctrl K</button></header>
 {% for message in get_flashed_messages() %}<p class="notice" role="status">{{message}}</p>{% endfor %}
 {% block content %}{% endblock %}</main></body></html>

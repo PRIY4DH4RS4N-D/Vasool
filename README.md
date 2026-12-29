@@ -60,3 +60,8 @@ Run the browser suite after installing playwright and Chromium with python -m pl
     python -m unittest discover -s tests -p browser.py
 
 See docs/API.md, docs/DEPLOYMENT.md and docs/IMPLEMENTATION_STATUS.md for routes, rollout and outstanding work.
+
+## Round 2 Judge demo
+
+Install requirements-ocr.txt in addition to requirements.txt and launch locally.
+See docs/DEMO.md for the sample scan and walkthrough, docs/MODEL.md for the synthetic benchmark and docs/build-status.md for remaining work.

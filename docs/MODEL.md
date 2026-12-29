@@ -1,0 +1,2 @@
+﻿# Synthetic benchmark and runtime estimates
+The fixture evaluator runs offline with python round2_data/check_demo.py --ml. Observed 775 training and 193 holdout invoices with 32 crossing the split and omitted. Holdout Brier scores were 0.2508 for the pooled baseline, 0.1726 for smoothed buyer risk and 0.1656 for logistic regression. The logistic model is benchmark-only. The demo uses the smoothed issue-time estimate and the median signed delay from previously settled invoices. These numbers are synthetic and cannot estimate the causal effect of follow-up.

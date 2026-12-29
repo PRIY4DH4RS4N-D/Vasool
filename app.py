@@ -1,3 +1,4 @@
+import round2
 import operations
 
 """Vasool's isolated, synthetic demo workspace."""
@@ -106,7 +107,7 @@ def create_app(config=None):
     app.config.update(
         SECRET_KEY=secret or secrets.token_hex(32),
         DATABASE=str(Path(app.instance_path) / "vasool.sqlite"),
-        MAX_CONTENT_LENGTH=256_000,
+        MAX_CONTENT_LENGTH=11_000_000,
         SESSION_COOKIE_SAMESITE="Lax",
         SESSION_COOKIE_SECURE=secure,
     )
@@ -206,7 +207,7 @@ def create_app(config=None):
 
     @app.before_request
     def workspace_context():
-        if request.endpoint in {"static", "health", "checkout", "webhook"}:
+        if request.endpoint in {"static", "health", "checkout", "webhook", "buyer_pay"}:
             return
         if request.method == "POST":
             token = session.get("csrf", "")
@@ -232,11 +233,18 @@ def create_app(config=None):
                 .fetchone()
             )
         g.today = date.fromisoformat(g.settings["today"])
+        judge = (
+            db()
+            .execute("SELECT merchant FROM judge WHERE workspace=?", (g.workspace,))
+            .fetchone()
+        )
+        g.judge = judge["merchant"] if judge else None
 
     from sandbox import install_sandbox
 
     install_sandbox(app, db)
     operations.install(app, db, label, money)
+    round2.install(app, db, money, label, iso_day)
 
     @app.get("/health")
     def health():
@@ -268,12 +276,36 @@ def create_app(config=None):
             row["state"] = policies.get(
                 row["reference"], "Eligible" if not g.org else "Consent pending"
             )
+            if g.judge:
+                round2.enrich(db(), g.workspace, g.today, row)
+                active = (
+                    db()
+                    .execute(
+                        "SELECT status FROM judge_message WHERE workspace=? AND reference=?",
+                        (g.workspace, row["reference"]),
+                    )
+                    .fetchone()
+                )
+                if (
+                    active
+                    and active["status"] == "Cooldown"
+                    and row["state"] == "Eligible"
+                ):
+                    row["state"] = "Cooldown"
             result.append(row)
         return result
 
+    @app.get("/product")
+    def product():
+        return render_template("product.html")
+
     @app.get("/twin")
     def twin():
-        items = [i for i in invoices() if i["remaining"]]
+        items = [
+            i
+            for i in invoices()
+            if i["remaining"] and (not g.judge or i["state"] != "Dispute")
+        ]
         expenses = [
             dict(r)
             for r in db().execute(
@@ -283,13 +315,31 @@ def create_app(config=None):
         for expense in expenses:
             expense["due"] = date.fromisoformat(expense["due"])
         opening = operations.cash(db())
-        base, _ = forecast(g.today, opening, items, expenses)
+        horizon = request.args.get("days", 30, type=int)
+        if horizon not in (7, 14, 30, 60, 90):
+            abort(400)
+        base, _ = forecast(g.today, opening, items, expenses, horizon)
+        original = opening
+        if request.args.get("cash"):
+            opening = money(request.args["cash"], True)
+        for expense in expenses:
+            key = str(expense["id"])
+            if request.args.get("cost:" + key):
+                expense["amount"] = money(request.args["cost:" + key], True)
+            if request.args.get("due:" + key):
+                expense["due"] = iso_day(request.args["due:" + key])
         buffer = money(request.args.get("buffer", "0"), True)
         extra = money(request.args.get("expense", "0"), True)
         day = iso_day(request.args.get("day", g.today.isoformat()))
         if extra:
             expenses.append(dict(name="Scenario expense", due=day, amount=extra))
         for item in items:
+            amount = request.args.get("collect:" + item["reference"])
+            if amount:
+                proposed = money(amount, True)
+                if proposed > item["remaining"]:
+                    raise ValueError("Collection exceeds the outstanding invoice.")
+                item["remaining"] = proposed
             shift = int(request.args.get("delay:" + item["reference"], 0))
             if abs(shift) > 365:
                 abort(400)
@@ -312,8 +362,36 @@ def create_app(config=None):
                 )
                 for i in items
             ]
-            line, _ = forecast(g.today, opening, adjusted, expenses)
+            line, _ = forecast(g.today, opening, adjusted, expenses, horizon)
             rows.append([value for _, value in line])
+        if request.args.get("format") == "json":
+            return dict(
+                opening=opening,
+                buffer=buffer,
+                original=original,
+                dates=[d.isoformat() for d, _ in base],
+                baseline=[v for _, v in base],
+                lines=rows,
+                invoices=[
+                    dict(
+                        name=i["customer"],
+                        ref=i["reference"],
+                        amount=i["remaining"],
+                        date=i["expected"].isoformat(),
+                        state=i["state"],
+                        reason=i["reason"],
+                    )
+                    for i in items
+                ],
+                bills=[
+                    dict(
+                        name=e["name"],
+                        amount=e["amount"],
+                        date=max(g.today, e["due"]).isoformat(),
+                    )
+                    for e in expenses
+                ],
+            )
         return render_template(
             "twin.html",
             base=base,
@@ -354,7 +432,14 @@ def create_app(config=None):
             )
             .fetchall()
         )
-        timeline, gap = forecast(g.today, opening, items, payables)
+        eligible = [i for i in items if not g.judge or i["state"] != "Dispute"]
+        timeline, gap = forecast(g.today, opening, eligible, payables)
+        deadline = g.today
+        recommendations = (
+            round2.plans(items, deadline, max(0, -timeline[0][1])) if g.judge else None
+        )
+        due_in = sum(i["remaining"] for i in eligible if i["expected"] <= deadline)
+        due_out = sum(i["amount"] for i in payables if i["due"] <= deadline)
         payments = (
             db()
             .execute(
@@ -371,6 +456,9 @@ def create_app(config=None):
             opening=opening,
             today=g.today,
             timeline=timeline,
+            recommendations=recommendations,
+            due_in=due_in,
+            due_out=due_out,
             gap=gap,
             ledger=ledger,
             events=events,

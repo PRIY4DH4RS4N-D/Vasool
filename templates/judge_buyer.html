@@ -1,0 +1,8 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Invoice checkout</title><link rel="stylesheet" href="/static/style.css">
+<body class="buyer"><main class="panel"><p class="eyebrow">Simulation · No money moves</p><h1>{{invoice.merchant}}</h1><p>{{invoice.customer}} · {{invoice.reference}}</p>
+<dl><dt>Issued</dt><dd>{{invoice.issued}}</dd><dt>Due</dt><dd>{{invoice.due}}</dd><dt>Original amount</dt><dd>{{invoice.gross|money}}</dd><dt>Advance already applied</dt><dd>{{invoice.advance|money}}</dd><dt>Simulated receipts</dt><dd>{{paid|money}}</dd></dl>
+<h2>{{invoice.remaining|money}} outstanding</h2>{% if paid %}<p>Test receipt {{paid|money}} · Assumed immediately available. Use Print in your browser to keep a copy.</p>{% endif %}
+{% if invoice.remaining %}<form method="post"><input type="hidden" name="event" value="{{event}}"><input type="hidden" name="balance" value="{{invoice.remaining}}"><label>Full or partial payment in INR<input name="amount" type="number" min=".01" step=".01" value="{{'%.2f'|format(invoice.remaining/100)}}" required></label><button name="action" value="pay">Simulate payment</button></form>
+{% for action,hint in [('Promise','Promise a date (YYYY-MM-DD)'),('Dispute','Report an issue'),('Already paid','Share a payment reference for review')] %}
+<details><summary>{{hint}}</summary><form method="post"><input type="hidden" name="event" value="{{event}}"><input type="hidden" name="balance" value="{{invoice.remaining}}"><label>{{hint}}<input name="detail" maxlength="100" required></label><button name="action" value="{{action}}">Submit for review</button></form></details>{% endfor %}
+{% else %}<p>Paid in the simulator.</p>{% endif %}</main></body></html>

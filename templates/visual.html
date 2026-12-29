@@ -1,0 +1,9 @@
+<div class="tools"><h2>Liquidity Observatory</h2>
+<select id="days" aria-label="Forecast horizon">{% for n in [7,14,30,60,90] %}<option value="{{n}}" {{'selected' if n==30}}>{{n}} days</option>{% endfor %}</select>
+<button class="secondary" id="export" aria-label="Export forecast CSV"><i data-lucide="download"></i></button></div>
+<div class="tools modes">{% for title in ['Forecast','Money movement','Priority radar'] %}<button class="secondary" aria-pressed="{{'true' if loop.first else 'false'}}">{{title}}</button>{% endfor %}</div>
+<div id="plot" tabindex="0" aria-label="Financial chart. Use arrow keys to inspect forecast dates."></div>
+<button id="explain" class="secondary">Explain forecast</button><output id="impact" aria-live="polite"></output>
+<div id="inspect"></div>
+<details><summary>Explore records</summary><div class="scroll" id="records"></div></details>
+{% if request.path=='/' %}<a href="/twin" class="simulate">Simulate a change <i data-lucide="arrow-up-right"></i></a>{% endif %}

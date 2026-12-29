@@ -1,0 +1,5 @@
+﻿{% extends "base.html" %}{% block content %}
+<div class="overview hero"><section><p class="eyebrow">VASOOL FOR CREDIT SALES</p><h1>Know which invoices matter before payroll.</h1><p>Compare expected customer payments with upcoming bills. Test delays, find a shortfall and prepare a reminder in English, Tamil or Hindi.</p>
+<a href="/">Explore the dashboard →</a></section>
+<img src="/static/warehouse.jpg" alt="Inventory stacked on warehouse shelves"></div>
+<section class="metrics section">{% for title,copy,path in [('Predict','Inspect synthetic payment estimates and their ranges.','/#invoices'),('Plan','Move a supplier bill and compare the daily cash impact.','/twin'),('Collect','Review customer contact preferences before drafting a reminder.','/#invoices')] %}<article><a href="{{path}}">{{title}} ↗</a><p>{{copy}}</p></article>{% endfor %}</section>{% endblock %}

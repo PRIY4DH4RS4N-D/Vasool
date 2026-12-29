@@ -1,0 +1,4 @@
+﻿# Build status
+The fixture-driven local vertical is implemented. It covers OCR review, explicit buyer matching, deadline plan ranking, a manually run local inbox, promises or reports, and partial and full simulated receipts. The prototype uses the existing Digital Twin for scenario comparison.
+
+Remaining work includes configured reminder sequences, clock advancement, a timed worker with retries, fully localized buyer checkout, pending and failed payment states, reconciliation reviews, configurable plan constraints, complete OCR extraction and provenance UX, richer CSV mapping, polling and server-persisted scenarios. The OpenAI and Razorpay adapters are unimplemented. External verification requires those adapters, an approved OpenAI test account and model and Razorpay test merchant keys and webhook secret. Sandbox-only verification used the local simulator. No external messages or transactions were attempted.

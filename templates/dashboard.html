@@ -1,8 +1,10 @@
 {% extends "base.html" %}
 {% macro csrf() %}<input type="hidden" name="csrf" value="{{ session.csrf }}">{% endmacro %}
 {% block content %}
+{% if g.judge %}{% include "judge_today.html" %}
+{% elif not config.PUBLIC_DEMO %}<form method="post" action="/judge/start">{{csrf()}}<button>Start Judge demo</button></form>{% endif %}
 <div class="heading">
-  <div><p class="eyebrow">{{g.org or 'Greenfield Electricals'}}</p><h1>Collections overview</h1></div>
+  <div><p class="eyebrow">{{g.org or 'Greenfield Electricals'}}</p><h1>Cash overview</h1></div>
   <span class="date">{{ today.strftime('%d %b %Y') }} · Forecast date</span>
 </div>
 <section class="metrics" aria-label="Cash summary">
@@ -10,19 +12,17 @@
   <article><span>Outstanding receivables</span><strong>{{ receivables|money }}</strong></article>
   <article><span>Lowest projected balance</span><strong {% if lowest < 0 %}class="negative"{% endif %}>{{ lowest|money }}</strong></article>
 </section>
-<div class="overview">
-  <section class="panel">
-    <p class="eyebrow">NEXT 30 DAYS</p><h2>Projected cash balance</h2>
-    {% if gap %}<p class="alert"><b>{{ gap[1]|money }} projected shortfall</b> on {{ gap[0].strftime('%d %b') }}</p>
-    {% else %}<p class="notice">Cash stays at or above zero over the forecast period.</p>{% endif %}
-    <canvas id="forecast" role="img" aria-label="Projected daily balance. The same values are available in the table below." data-points="{{ timeline|map(attribute=1)|list|tojson }}" data-first="{{ timeline[0][0].strftime('%d %b') }}" data-last="{{ timeline[-1][0].strftime('%d %b') }}"></canvas>
+<div class="overview primary">
+<section class="panel">
+{% if not g.judge %}{% include "visual.html" %}{% endif %}
     <details><summary>Daily forecast values</summary><div class="scroll"><table>
       <thead><tr><th>Date</th><th>Projected balance</th></tr></thead>
       <tbody>{% for day, balance in timeline %}<tr><td>{{ day.strftime('%d %b %Y') }}</td><td>{{ balance|money }}</td></tr>{% endfor %}</tbody>
     </table></div></details>
   </section>
   <section class="panel">
-    <p class="eyebrow">COLLECTIONS</p><h2>Follow up first</h2>
+    <p class="eyebrow">COLLECTION PRIORITIES</p>
+{% if gap %}<p class="alert"><b>{{ gap[1]|money }} projected shortfall</b> on {{ gap[0].strftime('%d %b') }}</p>{% else %}<p class="notice">Cash stays at or above zero over the forecast period.</p>{% endif %}<h2>Follow up first</h2>
     {% if chase %}
     <p class="muted">Prioritized by outstanding value and how close payment is to the shortage date.</p>
     <ol class="chase">{% for item in chase[:5] %}
@@ -38,7 +38,7 @@
   <div class="scroll"><table>
     <thead><tr><th>Invoice / Customer</th><th>Outstanding</th><th>Due</th><th>Expected collection</th><th>Action</th></tr></thead>
     <tbody>{% for item in items %}
-      <tr><td><b>{{ item.customer }}</b><small>{{ item.reference }}</small></td><td>{{ item.remaining|money }}<small>{{ "Paid" if not item.remaining else ("Partially paid" if item.remaining < item.amount else "Open") }}</small></td><td>{{ item.due }}</td>
+      <tr><td><button class="profile secondary" data-name="{{item.customer}}">{{ item.customer }}</button><small>{{ item.reference }}</small></td><td>{{ item.remaining|money }}<small>{{ "Paid" if not item.remaining else ("Partially paid" if item.remaining < item.amount else "Open") }}</small></td><td>{{ item.due }}</td>
       <td>{% if item.remaining %}<b>{{ item.expected.strftime('%d %b %Y') }}</b><small>{{ item.earliest.strftime('%d %b') }} to {{ item.latest.strftime('%d %b') }} · {{ item.reason }}</small>{% else %}Collected{% endif %}</td>
       <td>{% if item.remaining %}<small>{{item.state}}</small>
 {% if g.role!='Auditor' %}<details><summary>Contact policy</summary><form method="post" action="/policy">{{csrf()}}<input type="hidden" name="reference" value="{{item.reference}}"><label>Follow-up<select name="state"><option>Opt out</option><option>Promise</option><option>Dispute</option><option value="Eligible">Consent confirmed</option></select></label><button>Save</button></form></details>{% endif %}<a href="{{ url_for('reminder', ref=item.reference) }}">Review</a>{% else %}—{% endif %}</td></tr>
@@ -80,9 +80,9 @@
 </div>
 <section class="panel section" id="ledger"><h2>Payments</h2>
 {% if g.org and g.role!='Auditor' %}<details><summary>Reconcile a receipt manually</summary><form action="/receipt" method="post">{{csrf()}}
-<label>Unique bank reference<input name="token" required></label><label>Total received ?<input name="total" required></label>
+<label>Unique bank reference<input name="token" required></label><label>Total received ₹<input name="total" required></label>
 <p>Allocate amounts below. Any difference stays unallocated.</p>
-{% for i in items if i.remaining %}<label>{{i.reference}} ? {{i.customer}} ? {{i.remaining|money}}<input name="share:{{i.reference}}" type="number" min="0.01" step=".01"></label>{% endfor %}
+{% for i in items if i.remaining %}<label>{{i.reference}} · {{i.customer}} · {{i.remaining|money}}<input name="share:{{i.reference}}" type="number" min="0.01" step=".01"></label>{% endfor %}
 <button>Confirm manual receipt</button></form></details>{% endif %}
-{% for r in ledger %}<p>{{r.created}} UTC ? {{r.origin}} ? {{r.amount|money}} {% if g.org %}? {{r.token}}{% endif %}</p>{% else %}<p>No new receipts.</p>{% endfor %}</section>
-<section class="panel section" id="audit"><h2>Recent activity</h2>{% for e in events %}<p>{{e.created}} UTC ? {{e.actor}} ? {{e.action}} ? {{e.resource}}</p>{% else %}No changes recorded.{% endfor %}</section>{% endblock %}
+{% for r in ledger %}<p>{{r.created}} UTC · {{r.origin}} · {{r.amount|money}} {% if g.org %}? {{r.token}}{% endif %}</p>{% else %}<p>No new receipts.</p>{% endfor %}</section>
+<section class="panel section" id="audit"><h2>Recent activity</h2>{% for e in events %}<p>{{e.created}} UTC · {{e.actor}} · {{e.action}} · {{e.resource}}</p>{% else %}No changes recorded.{% endfor %}</section>{% endblock %}

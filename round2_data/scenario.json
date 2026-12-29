@@ -1,0 +1,94 @@
+{
+  "synthetic": true,
+  "merchant": "Kovai Electrical Supply",
+  "currency": "INR",
+  "as_of": "2026-12-28T10:00:00+05:30",
+  "time_zone": "Asia/Kolkata",
+  "opening_available_paise": 6800000,
+  "obligations": [
+    {
+      "id": "PO-81",
+      "name": "Supplier instalment",
+      "due_on": "2026-12-28",
+      "amount_paise": 20000000
+    }
+  ],
+  "customers": [
+    {
+      "id": "C001",
+      "name": "Kurinji Pumps",
+      "allow_demo_contact": true
+    },
+    {
+      "id": "C002",
+      "name": "Nila Switchgear",
+      "allow_demo_contact": true
+    },
+    {
+      "id": "C003",
+      "name": "Marudham Cables",
+      "allow_demo_contact": true
+    },
+    {
+      "id": "C004",
+      "name": "Kaveri Controls",
+      "allow_demo_contact": true
+    },
+    {
+      "id": "C005",
+      "name": "Vaan Panels",
+      "allow_demo_contact": true
+    }
+  ],
+  "open_invoices": [
+    {
+      "invoice_id": "KE-1038",
+      "customer_id": "C002",
+      "issued_on": "2026-12-12",
+      "due_on": "2026-12-26",
+      "gross_paise": 2000000,
+      "prior_paid_paise": 0,
+      "disputed": false
+    },
+    {
+      "invoice_id": "KE-1039",
+      "customer_id": "C003",
+      "issued_on": "2026-12-14",
+      "due_on": "2026-12-28",
+      "gross_paise": 3200000,
+      "prior_paid_paise": 0,
+      "disputed": false
+    },
+    {
+      "invoice_id": "KE-1040",
+      "customer_id": "C004",
+      "issued_on": "2026-12-14",
+      "due_on": "2026-12-28",
+      "gross_paise": 8000000,
+      "prior_paid_paise": 0,
+      "disputed": false
+    },
+    {
+      "invoice_id": "KE-1041",
+      "customer_id": "C005",
+      "issued_on": "2026-12-10",
+      "due_on": "2026-12-24",
+      "gross_paise": 9000000,
+      "prior_paid_paise": 0,
+      "disputed": true
+    }
+  ],
+  "ocr_expected_only": {
+    "invoice_id": "KE-1042",
+    "customer_id": "C001",
+    "issued_on": "2026-12-14",
+    "due_on": "2026-12-28",
+    "gross_paise": 5900000,
+    "prior_paid_paise": 700000,
+    "disputed": false
+  },
+  "simulated_receipts_paise": [
+    3200000,
+    2000000
+  ]
+}

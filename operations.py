@@ -1,4 +1,4 @@
-﻿import secrets
+import secrets
 from datetime import datetime, timezone, timedelta
 from flask import g, session, request, abort, redirect, render_template
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -19,7 +19,7 @@ def cash(conn):
     ).fetchone()[0]
 
 
-def post_receipt(conn, token, total, parts, origin):
+def post_receipt(conn, token, total, parts, origin, *, after=None):
     with conn:
         conn.execute("BEGIN IMMEDIATE")
         if not token or len(token) > 100 or sum(parts.values()) > total:
@@ -43,6 +43,8 @@ def post_receipt(conn, token, total, parts, origin):
                 "INSERT INTO allocations VALUES(?,?,?,?)",
                 (g.workspace, token, ref, amount),
             )
+        if after:
+            after(conn)
         audit(conn, f"{origin} · {total} paise · {len(parts)} allocations")
 
 

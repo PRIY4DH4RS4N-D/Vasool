@@ -1,0 +1,2 @@
+﻿# Baseline
+Flask serves Jinja templates with two generations of CSS overrides and plain JS. Dashboard, account, twin and reminder fit 1440, 820 and 390px at port 8210. Before images are in instance/before{width}.png. All ten tests passed. Collapse removes all links. Canvas only labels endpoints and has no hit testing. Twin requires navigation to compare. Invoice search, CSV, reminders, receipt allocations, permissions and audit depend on existing route and form names. Preserve them and expose analysis through read-only scenario requests.

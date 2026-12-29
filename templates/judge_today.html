@@ -1,0 +1,25 @@
+{% from "forms.html" import token with context %}
+<div class="tools"><a href="/judge/scan">Scan invoice</a><a href="/judge/inbox">Test inbox</a><a href="/twin">Digital Twin</a>
+<form method="post" action="/judge/exit">{{token()}}<button class="secondary">Exit demo</button></form>
+<form method="post" action="/judge/start" class="remove">{{token()}}<button class="secondary">Restart demo</button></form></div>
+<div class="overview primary section">
+<section class="panel"><p class="eyebrow">{{g.judge}} · 28 Dec 2026 · Judge demo</p>
+<h1>{% if timeline[0][1]<0 %}{{(-timeline[0][1])|money}} short on {{today.strftime('%d %b')}}{% else %}{{timeline[0][1]|money}} projected close{% endif %}</h1>
+<p>{{opening|money}} available + {{due_in|money}} expected − {{due_out|money}} due today</p>
+{% for bill in payables %}<p>{{bill.name}} · {{bill.amount|money}} · {{bill.due}}</p>{% endfor %}
+{% for invoice in items if invoice.remaining and invoice.expected==today and invoice.state!='Dispute' %}
+<form action="/twin" method="get"><button class="secondary" name="delay:{{invoice.reference}}" value="1">What if {{invoice.customer}} slips?</button></form>
+{% endfor %}<p>The projected close depends on the expected receipts. Simulated payments are assumed immediately available.</p>{% include "visual.html" %}</section>
+<section class="panel"><h2>Cover today’s gap</h2>
+{% for residual,count,excess,total,groups in recommendations[0] %}
+<details {% if loop.first %}open{% endif %}><summary>{{'Recommended' if loop.first else 'Alternative'}} · {{count}} contact{{'s' if count!=1}} · {{total|money}} possible</summary>
+<p>{{residual|money}} residual if collected by the deadline.</p>
+<form action="/twin" method="get">{% for group in groups %}{% for invoice in group %}<input type="hidden" name="delay:{{invoice.reference}}" value="{{(today-invoice.expected).days}}">{% endfor %}{% endfor %}<button class="secondary">Compare if collected today</button></form>
+{% for group in groups %}{% for invoice in group %}<article><strong>{{invoice.customer}} · {{invoice.remaining|money}}</strong>
+<p>{{invoice.reason}} {{invoice.risk}}. Expected {{invoice.expected}}. This balance is outside today’s forecast.</p>
+<form method="post" action="/judge/approve">{{token()}}<input type="hidden" name="reference" value="{{invoice.reference}}">
+<a href="{{url_for('reminder',ref=invoice.reference)}}">Preview reminder</a>
+<label>Language<select name="language"><option value="en">English</option><option value="ta">Tamil</option></select></label><button>Approve local reminder</button></form></article>{% endfor %}{% endfor %}
+</details>{% else %}<p>{{'No eligible balance can cover this gap.' if timeline[0][1]<0 else 'No collection plan needed at the current forecast.'}}</p>{% endfor %}
+{% if recommendations[2] %}<small>Search limited to the 24 largest buyer balances.</small>{% endif %}
+<details><summary>Why excluded?</summary>{% for item,reason in recommendations[1] %}<p>{{item.customer}} · {{reason}}</p>{% else %}<p>No exclusions.</p>{% endfor %}</details></section></div>

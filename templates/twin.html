@@ -1,7 +1,15 @@
-﻿{% extends "base.html" %}{% block content %}
+{% extends "base.html" %}{% block content %}
 <h1>Cashflow Digital Twin</h1><p>Explore changes without posting transactions. Early and late paths use the synthetic model’s range endpoints.</p>
-<section class="panel"><form><div class="actions">
-{% for i in items %}<label>{{i.customer}} · {{i.reference}} · shift days<input type="number" min="-365" max="365" name="delay:{{i.reference}}" value="{{i.delay}}"></label>{% endfor %}
+<section class="panel">{% include "visual.html" %}</section>
+<section class="panel section"><h2>Scenario editor</h2><details><summary>Saved scenarios in this tab</summary>
+<label>Scenario name<input id="scenarioName" maxlength="60"></label>
+<button id="saveCase">Save as new</button>
+<label>Saved scenarios<select id="cases"></select></label>
+<button id="loadCase">Load</button> <button id="renameCase">Rename to entered name</button>
+<p role="status" id="feedback"></p></details>
+<form id="scenario" data-scope="{{session.csrf|truncate(16,true,'')}}"><label>Starting cash ₹<input name="cash" placeholder="Keep current balance" value="{{request.args.get('cash','')}}"></label>
+{% for e in expenses if e.id %}<div class="actions"><label>{{e.name}} · amount ₹<input name="cost:{{e.id}}" value="{{request.args.get('cost:'~e.id,'')}}" placeholder="{{e.amount|money}}"></label><label>Payment date<input type="date" name="due:{{e.id}}" value="{{e.due}}"></label></div>{% endfor %}<div class="actions">
+{% for i in items %}<label>{{i.reference}} · collection ₹<input name="collect:{{i.reference}}" value="{{request.args.get('collect:'~i.reference,'')}}" placeholder="{{i.remaining|money}}"></label><label>{{i.customer}} · {{i.reference}} · shift days<input type="number" min="-365" max="365" name="delay:{{i.reference}}" value="{{i.delay}}"></label>{% endfor %}
 <label>Cash buffer ₹<input name="buffer" value="{{request.args.get('buffer',0)}}"></label>
 <label>Extra expense ₹<input name="expense" value="{{request.args.get('expense',0)}}"></label>
 <label>Expense date<input type="date" name="day" value="{{day}}"></label></div>
