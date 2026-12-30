@@ -17,6 +17,7 @@ from operations import post_receipt
 
 DATA = Path(__file__).with_name("round2_data")
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS approved_copy(workspace TEXT,reference TEXT,body TEXT NOT NULL, PRIMARY KEY(workspace,reference));
 CREATE TABLE IF NOT EXISTS judge(workspace TEXT PRIMARY KEY REFERENCES workspaces(id), merchant TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS judge_invoice(
  workspace TEXT, reference TEXT, buyer TEXT NOT NULL, gross INTEGER NOT NULL, advance INTEGER NOT NULL,
@@ -142,7 +143,7 @@ def install(app, db, money, label, iso_day):
 
     @app.post("/judge/start")
     def judge_start():
-        if app.config.get("PUBLIC_DEMO"):
+        if app.config.get("PUBLIC_DEMO") and not app.config.get("HOSTED_SAMPLE"):
             abort(404)
         fixture = json.loads((DATA / "scenario.json").read_text())
         workspace = secrets.token_hex(18)
@@ -219,11 +220,18 @@ def install(app, db, money, label, iso_day):
             abort(404)
         ref = request.form["reference"]
         language = request.form.get("language", "en")
-        if language not in {"en", "ta"}:
+        if language not in {"en", "ta", "hi"}:
             abort(400)
         token = secrets.token_urlsafe(32)
         with db() as conn:
-            conn.execute(
+            body = request.form.get("body", "").strip()
+            if "body" in request.form and (
+                not body or len(body) > 1500 or request.form.get("approved") != "yes"
+            ):
+                raise ValueError(
+                    "Review and approve a non-empty draft of at most 1500 characters."
+                )
+            inserted = conn.execute(
                 """INSERT OR IGNORE INTO judge_message
               SELECT i.workspace,i.reference,?,?,?,?,'Scheduled' FROM judge_invoice i
               JOIN invoices v USING(workspace,reference) JOIN policy p USING(workspace,reference)
@@ -237,6 +245,18 @@ def install(app, db, money, label, iso_day):
                     ref,
                 ),
             )
+            if inserted.rowcount and body:
+                current = conn.execute(
+                    "SELECT remaining FROM invoices WHERE workspace=? AND reference=?",
+                    (g.workspace, ref),
+                ).fetchone()
+                if str(current[0]) != request.form.get("balance"):
+                    raise ValueError(
+                        "Balance changed. Reopen this invoice to approve a new draft."
+                    )
+                conn.execute(
+                    "INSERT INTO approved_copy VALUES(?,?,?)", (g.workspace, ref, body)
+                )
         return redirect(url_for("judge_inbox"))
 
     @app.route("/judge/inbox", methods=["GET", "POST"])
@@ -255,7 +275,7 @@ def install(app, db, money, label, iso_day):
         rows = (
             db()
             .execute(
-                """SELECT m.*,i.customer,i.remaining,i.due,j.advance FROM judge_message m
+                """SELECT m.*,i.customer,i.remaining,i.due,j.advance,c.body FROM judge_message m LEFT JOIN approved_copy c USING(workspace,reference)
           JOIN invoices i USING(workspace,reference) JOIN judge_invoice j USING(workspace,reference)
           WHERE m.workspace=?""",
                 (g.workspace,),

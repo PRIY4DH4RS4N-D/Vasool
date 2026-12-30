@@ -35,6 +35,20 @@ class Browser(unittest.TestCase):
                     page.locator("#impact").filter(has_text="Minimum").wait_for()
                     page.wait_for_timeout(650)
                     page.screenshot(path=f"instance/overview-{width}.png")
+                    self.assertEqual(
+                        page.locator(".arc").get_attribute("stroke-dasharray"),
+                        "75.47 100",
+                    )
+                    page.locator("#coveragePlan input").first.check()
+                    self.assertIn(
+                        "7,000", page.locator("#coveragePlan output").inner_text()
+                    )
+                    page.locator("#coveragePlan button").click()
+                    page.locator("#impact").filter(
+                        has_text="7,000 below buffer"
+                    ).wait_for()
+                    page.goto(url)
+                    page.locator("#impact").filter(has_text="Minimum").wait_for()
                     page.get_by_text("Money movement", exact=True).click()
                     page.get_by_text("Select a ribbon", exact=False).wait_for()
                     page.get_by_text("Priority radar", exact=True).click()

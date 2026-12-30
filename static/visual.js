@@ -148,6 +148,49 @@ function startCharts() {
       outgoing = bills.filter((i) => i.amount && i.date <= last);
     const gap = lines[1].findIndex((v) => v < buffer);
     const low = Math.min(...lines[1]);
+    const panel = find("#paths");
+    panel.replaceChildren();
+    for (const [index, title] of ["Early", "Expected", "Late"].entries()) {
+      const path = lines[index];
+      const minimum = Math.min(...path);
+      const card = add(panel, "button", "");
+      card.type = "button";
+      card.title =
+        "Inspect " +
+        title.toLowerCase() +
+        " minimum on " +
+        dateLabel(dates[path.indexOf(minimum)]);
+      const pathNumber = index;
+      card.onclick = () => {
+        if (mode !== 0) modes[0].click();
+        const index = path.indexOf(minimum);
+        chart.dispatchAction({ type: "legendSelect", name: title });
+        chart.dispatchAction({ type: "dataZoom", start: 0, end: 100 });
+        chart.dispatchAction({
+          type: "showTip",
+          seriesIndex: [1, 0, 2][pathNumber],
+          dataIndex: index,
+        });
+        inspectDate(index);
+        add(
+          inspect,
+          "p",
+          title +
+            " minimum · " +
+            money(minimum) +
+            " on " +
+            dateLabel(dates[index]),
+        );
+      };
+      add(card, "span", title + " minimum");
+      add(card, "strong", money(minimum));
+      const first = path.findIndex((value) => value < buffer);
+      add(
+        card,
+        "small",
+        first < 0 ? "Within buffer" : "Below buffer " + dateLabel(dates[first]),
+      );
+    }
     impact.textContent =
       (gap < 0
         ? "Above or at buffer"
@@ -164,7 +207,8 @@ function startCharts() {
     const options = {
       animation: motion,
       animationDuration: 380,
-      animationDurationUpdate: 240,
+      animationDurationUpdate: 460,
+      animationEasingUpdate: "cubicOut",
       textStyle: { fontFamily: "Inter", color: "#b6c6da" },
       tooltip: {
         renderMode: "richText",
@@ -209,6 +253,12 @@ function startCharts() {
         { height: 12, bottom: 4, showDetail: false, borderColor: "#33445c" },
       ];
       options.tooltip.trigger = "axis";
+      options.tooltip.axisPointer = {
+        type: "line",
+        snap: true,
+        lineStyle: { color: "#9ae8d6", type: "dashed" },
+      };
+
       options.tooltip.valueFormatter = money;
       options.series = paths.map(([name, values, color], i) => ({
         name,
@@ -216,12 +266,28 @@ function startCharts() {
         step: "end",
         data: values,
         showSymbol: false,
+        emphasis: { focus: "series" },
         itemStyle: { color },
         lineStyle: { width: i ? 1.6 : 3, type: i ? "dashed" : "solid" },
         z: i ? 2 : 4,
         ...(i
           ? {}
           : {
+              markArea: {
+                silent: true,
+                itemStyle: { color: "#fb728510" },
+                data: values.flatMap((v, n) => {
+                  if (v >= buffer || (n > 0 && values[n - 1] < buffer))
+                    return [];
+                  const end = values.findIndex((x, j) => j > n && x >= buffer);
+                  return [
+                    [
+                      { xAxis: n },
+                      { xAxis: end < 0 ? values.length - 1 : end },
+                    ],
+                  ];
+                }),
+              },
               areaStyle: {
                 color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
                   { offset: 0, color: "#39d6b04a" },
@@ -345,6 +411,7 @@ function startCharts() {
     const params = new URLSearchParams(
       editor ? new FormData(editor) : undefined,
     );
+    if (editor) editor.elements.namedItem("days").value = find("#days").value;
     params.set("format", "json");
     params.set("days", find("#days").value);
     try {
@@ -455,7 +522,10 @@ function startCharts() {
       const item = saved[list.selectedIndex];
       for (const [key, value] of item.fields) {
         const field = editor.elements.namedItem(key);
-        if (field) field.value = value;
+        if (field) {
+          field.value = value;
+          if (key.startsWith("delay:")) field.oninput();
+        }
       }
       find("#days").value = item.days;
       feedback.textContent =
@@ -472,8 +542,34 @@ function startCharts() {
         "aria-label",
         "Adjust delay in days for " + input.name.slice(6),
       );
-      slider.oninput = () => (input.value = slider.value);
-      input.oninput = () => (slider.value = input.value);
+      const picker =
+        input.parentNode.previousElementSibling.querySelector(".receipt-date");
+      function syncDate() {
+        if (!input.validity.valid) return;
+        slider.value = input.value;
+        picker.value = new Date(
+          Date.parse(picker.dataset.base) + Number(input.value) * 86400000,
+        )
+          .toISOString()
+          .slice(0, 10);
+        if (picker.value < picker.min) picker.value = picker.min;
+      }
+      picker.min = editor.dataset.today;
+      picker.oninput = () => {
+        if (!picker.value) return;
+        input.value = String(
+          Math.round(
+            (Date.parse(picker.value) - Date.parse(picker.dataset.base)) /
+              86400000,
+          ),
+        );
+        slider.value = input.value;
+      };
+      slider.oninput = () => {
+        input.value = slider.value;
+        syncDate();
+      };
+      input.oninput = syncDate;
     }
   }
   if (editor)

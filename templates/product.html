@@ -1,5 +1,73 @@
-﻿{% extends "base.html" %}{% block content %}
-<div class="overview hero"><section><p class="eyebrow">VASOOL FOR CREDIT SALES</p><h1>Know which invoices matter before payroll.</h1><p>Compare expected customer payments with upcoming bills. Test delays, find a shortfall and prepare a reminder in English, Tamil or Hindi.</p>
-<a href="/">Explore the dashboard →</a></section>
-<img src="/static/warehouse.jpg" alt="Inventory stacked on warehouse shelves"></div>
-<section class="metrics section">{% for title,copy,path in [('Predict','Inspect synthetic payment estimates and their ranges.','/#invoices'),('Plan','Move a supplier bill and compare the daily cash impact.','/twin'),('Collect','Review customer contact preferences before drafting a reminder.','/#invoices')] %}<article><a href="{{path}}">{{title}} ↗</a><p>{{copy}}</p></article>{% endfor %}</section>{% endblock %}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vasool — Cash flow and collections for small businesses</title>
+<meta name="description" content="Forecast incoming payments, spot shortfalls and decide which invoices to follow up before bills fall due.">
+<link rel="stylesheet" href="/static/product.css">
+<script defer src="/static/lucide.min.js"></script>
+<script defer src="/static/product.js"></script>
+</head>
+<body>
+<header><a class="logo" href="#top"><span class="mark"></span>Vasool</a>
+<nav><a href="#story">How it works</a><a href="#lab">Simulator</a><a href="#business">For businesses</a></nav>
+<a class="outline" href="/">Open dashboard <i data-lucide="arrow-up-right"></i></a></header>
+<main>
+<section id="top">
+<canvas aria-hidden="true"></canvas>
+<div class="copy">
+<p class="tag"><span></span> Receivables intelligence</p>
+<h1><span>See the gap.</span><span>Stay <em>ahead.</em></span></h1>
+<p class="lead">See when cash could run short and which invoices to follow up before your next bill is due.</p>
+<div class="actions"><a class="cta" href="#story">Explore Vasool <i data-lucide="arrow-down"></i></a><a href="/twin">Try Digital Twin <i data-lucide="arrow-up-right"></i></a></div>
+</div>
+<div class="art" aria-hidden="true">
+<div class="stack">
+<div class="sheet back"></div><div class="sheet middle"></div>
+<div class="sheet front">
+<div class="spread"><span class="mark"></span><span>KE–1042</span></div>
+<div class="doclabel">INVOICE BALANCE</div><strong>₹52,000</strong>
+<div class="docline"></div><div class="docline short"></div>
+<div class="spread stub"><span>28 DEC</span><span class="barcode"></span></div>
+</div></div>
+<div class="chip"><i data-lucide="scan-line"></i>Invoice scanned</div>
+</div>
+<div class="edge"><a href="#story"><i data-lucide="mouse"></i>Scroll to explore</a><button id="motion" aria-label="Pause animation"></button></div>
+</section>
+<section id="story">
+<div class="sticky">
+<div class="tag">Kovai Electrical Supply · Example</div>
+<div id="scene" aria-live="off">
+<div class="spread"><span>Projected close</span><span>28 Dec</span></div>
+<strong id="close">−₹52,000</strong>
+<div class="bars" aria-hidden="true"><span></span><span></span><span></span></div>
+<div class="spread"><span>Available cash</span><b id="available">₹68,000</b></div>
+<div class="spread"><span>Expected from Kaveri</span><b>+₹80,000</b></div>
+<div class="spread"><span>Supplier instalment</span><b>−₹2,00,000</b></div>
+<p id="note">Two buyers could cover the gap.</p>
+</div>
+</div>
+<div class="steps">
+<article><i data-lucide="chart-no-axes-combined"></i><h2>A bill is due today.</h2><p>Even if Kaveri pays on time, this wholesaler is ₹52,000 short. Collecting ₹32,000 from Marudham and ₹20,000 from Nila could cover it.</p></article>
+<article><i data-lucide="scan-text"></i><h2>One scan changes the plan.</h2><p>Kurinji’s invoice totals ₹59,000. After the ₹7,000 advance, the remaining balance matches the gap. The owner can review the scan and contact one buyer.</p></article>
+<article><i data-lucide="wallet"></i><h2>A part payment lands.</h2><p>In this simulation, ₹32,000 becomes available immediately. The owner can see the remaining exposure and pause the old reminder.</p></article>
+<article><i data-lucide="circle-check"></i><h2>Covered, if Kaveri pays.</h2><p>Kurinji pays the last ₹20,000. The projected close reaches zero. What happens if the expected ₹80,000 arrives tomorrow?</p><a href="#lab">Test the delay <i data-lucide="arrow-down"></i></a></article>
+</div></section>
+<section id="lab" class="reveal">
+<div><p class="tag">Interactive example</p><h2>What clears today?</h2><p>Move the slider to change Kurinji’s payment. Switch Kaveri’s receipt to tomorrow to see the impact on today’s cash.</p><a href="/twin">Open the Digital Twin <i data-lucide="arrow-up-right"></i></a></div>
+<div class="calculator">
+<label class="spread" for="payment">Kurinji pays today <b id="amount"></b></label>
+<input type="range" id="payment" min="0" max="52000" step="1000" value="52000">
+<label class="check"><input type="checkbox" id="late"> Kaveri pays tomorrow</label>
+<hr>Projected closing cash<output aria-live="polite" for="payment late"></output></div>
+</section>
+<section id="business" class="reveal"><img loading="lazy" src="/static/warehouse.jpg" alt="Shelves of stock in a wholesale warehouse">
+<div><p class="tag">For businesses selling on credit</p><h2>From the invoice to the receipt.</h2><p>Bring in invoices, compare due dates with expected payments and review reminders in English, Tamil or Hindi.</p>
+{% if (not config.PUBLIC_DEMO or config.HOSTED_SAMPLE) and not g.org and not g.judge %}
+<form method="post" action="/judge/start"><input type="hidden" name="csrf" value="{{session.csrf}}"><button class="cta">Start Judge demo <i data-lucide="arrow-right"></i></button></form>
+{% else %}<a class="cta" href="/">Open dashboard <i data-lucide="arrow-right"></i></a>{% endif %}
+</div></section>
+</main>
+<footer><a class="logo" href="#top"><span class="mark"></span>Vasool</a><span>BrainBytes · Synthetic demo</span><a href="#top">Back to top ↑</a></footer>
+</body></html>

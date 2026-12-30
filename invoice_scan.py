@@ -67,9 +67,9 @@ def parse(text, evidence=()):
         return result.group(1).strip() if result else ""
 
     def amount(pattern):
-        return first(r"^(?:" + pattern + r")(?=\W|$)[^\d]*([\d,]+(?:\.\d{1,2})?)").replace(
-            ",", ""
-        )
+        return first(
+            r"^(?:" + pattern + r")(?=\W|$)[^\d]*([\d,]+(?:\.\d{1,2})?)"
+        ).replace(",", "")
 
     def day(pattern):
         raw = first(
@@ -134,11 +134,14 @@ def install_scan(app, db, money, label, iso_day):
             abort(404)
         if request.method == "GET":
             return render_template("judge_scan.html")
-        upload = request.files.get("document")
-        if upload is None:
-            raise ValueError("Select a document.")
-        extension = Path(upload.filename).suffix.lower()[1:]
-        data = upload.stream.read(10_000_001)
+        if app.config.get("HOSTED_SAMPLE"):
+            data = (DATA / "Vasool-OCR-KE-1042.pdf").read_bytes()
+        else:
+            upload = request.files.get("document")
+            if upload is None:
+                raise ValueError("Select a document.")
+            extension = Path(upload.filename).suffix.lower()[1:]
+            data = upload.stream.read(10_000_001)
         if len(data) > 10_000_000:
             raise ValueError("Upload is limited to 10 MB.")
         checksum = hashlib.sha256(data).hexdigest()
@@ -149,7 +152,17 @@ def install_scan(app, db, money, label, iso_day):
         ).fetchone():
             raise ValueError("This document was already imported.")
         try:
-            text, preview, evidence = read_document(data, extension)
+            if app.config.get("HOSTED_SAMPLE"):
+                saved = json.loads((DATA / "ocr.json").read_text())
+                if saved["digest"] != checksum:
+                    raise ValueError("The hosted OCR sample needs reprocessing.")
+                text, preview, evidence = (
+                    saved["text"],
+                    (DATA / "preview.jpg").read_bytes(),
+                    saved["evidence"],
+                )
+            else:
+                text, preview, evidence = read_document(data, extension)
         except ImportError:
             raise ValueError(
                 "Local OCR dependencies are missing. Install requirements-ocr.txt or use manual invoice entry."

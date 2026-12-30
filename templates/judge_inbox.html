@@ -1,9 +1,11 @@
-﻿{% extends "base.html" %}{% from "forms.html" import token with context %}
+{% extends "base.html" %}{% from "forms.html" import token with context %}
 {% block content %}<h1>Local test inbox</h1><p>Simulation only. No external messages are sent.</p><form method="post">{{token()}}<button>Run due reminders</button></form>
 {% for message in messages %}<section class="panel section"><h2>{{message.customer}} · {{message.reference}}</h2>
 <p>{{message.status}}</p>
 {% if message.status=='Sent to test inbox' %}
-{% if message.language=='ta' %}<p lang="ta">வணக்கம் {{message.customer}}, {{message.reference}} விலைப்பட்டியலில் {{message.remaining|money}} நிலுவையில் உள்ளது. செலுத்த வேண்டிய நாள் {{message.due}}. முழுத் தொகையையோ ஒரு பகுதியையோ செலுத்த அல்லது சிக்கலைத் தெரிவிக்க இணைப்பைப் பயன்படுத்தவும். — {{g.judge}}</p>
+{% if message.body %}<p lang="{{message.language}}">{{message.body}}</p>
+{% elif message.language=='hi' %}<p lang="hi">नमस्ते {{message.customer}}, चालान {{message.reference}} की {{message.remaining|money}} राशि बकाया है। देय तिथि {{message.due}} है। धन्यवाद।</p>
+{% elif message.language=='ta' %}<p lang="ta">வணக்கம் {{message.customer}}, {{message.reference}} விலைப்பட்டியலில் {{message.remaining|money}} நிலுவையில் உள்ளது. செலுத்த வேண்டிய நாள் {{message.due}}. முழுத் தொகையையோ ஒரு பகுதியையோ செலுத்த அல்லது சிக்கலைத் தெரிவிக்க இணைப்பைப் பயன்படுத்தவும். — {{g.judge}}</p>
 {% else %}<p>Hello {{message.customer}}, {{message.remaining|money}} remains on invoice {{message.reference}}, due {{message.due}}. You can pay all or part or report an issue using this link. — {{g.judge}}</p>{% endif %}
 {% endif %}
 {% if message.status!='Scheduled' %}<a href="/pay/{{message.token}}" rel="noreferrer" target="_blank">Open buyer view</a>{% endif %}</section>{% else %}<p>No reminders approved.</p>{% endfor %}{% endblock %}

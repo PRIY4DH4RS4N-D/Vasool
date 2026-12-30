@@ -751,9 +751,555 @@ input[type="range"] {
   display: block;
   margin: 10px 0;
 }
-.scan-preview{width:100%;max-width:650px}.scan-preview+details pre{white-space:pre-wrap}
-body.buyer{padding:16px;background:#eff4f6;color:#16212b}
-.buyer main{max-width:580px;margin:20px auto;background:#fff}
-.buyer h1{font-size:30px}.buyer input{min-height:44px}
-.buyer dt{font-weight:600}.buyer dd{margin:4px 0 12px}
-.buyer button{min-height:44px}.buyer .eyebrow,.buyer summary{color:#12624f}
+.scan-preview {
+  width: 100%;
+  max-width: 650px;
+}
+.scan-preview + details pre {
+  white-space: pre-wrap;
+}
+body.buyer {
+  padding: 16px;
+  background: #eff4f6;
+  color: #16212b;
+}
+.buyer main {
+  max-width: 580px;
+  margin: 20px auto;
+  background: #fff;
+}
+.buyer h1 {
+  font-size: 30px;
+}
+.buyer input {
+  min-height: 44px;
+}
+.buyer dt {
+  font-weight: 600;
+}
+.buyer dd {
+  margin: 4px 0 12px;
+}
+.buyer button {
+  min-height: 44px;
+}
+.buyer .eyebrow,
+.buyer summary {
+  color: #12624f;
+}
+.brandmark {
+  display: inline-block;
+  width: 27px;
+  height: 24px;
+  background: #77f4c2;
+  clip-path: polygon(0 0, 33% 0, 50% 42%, 67% 0, 100% 0, 59% 100%, 41% 100%);
+}
+.brand:hover .brandmark {
+  transform: rotateY(180deg);
+  transition: transform 0.45s;
+}
+body:not(.buyer) {
+  background:
+    radial-gradient(ellipse at 60% -10%, #12313488, transparent 55vh), #080d16;
+}
+aside {
+  background: #0a121d;
+}
+.heading .tools form,
+.judgeTools form {
+  margin: 0;
+}
+.heading .tools,
+.judgeTools {
+  gap: 15px;
+}
+.tour,
+.judgeTools a {
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.judgeTools a:first-child {
+  background: var(--green);
+  color: #08181c;
+  border-radius: 8px;
+  padding: 12px 18px;
+}
+.judgeTools form:first-of-type {
+  margin-left: auto;
+}
+.metrics article {
+  position: relative;
+  overflow: hidden;
+  transition:
+    border-color 0.22s,
+    transform 0.22s;
+}
+.metrics article:hover {
+  border-color: #47665f;
+  transform: translateY(-3px);
+}
+.metrics article span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.metrics article svg {
+  color: var(--green);
+}
+.metrics article:first-child:after {
+  content: "";
+  position: absolute;
+  right: -42px;
+  bottom: -95px;
+  width: 185px;
+  height: 185px;
+  border-radius: 50%;
+  background: repeating-radial-gradient(
+    ellipse,
+    transparent 0 6px,
+    #78f6ce2b 7px,
+    transparent 8px
+  );
+  pointer-events: none;
+}
+.metrics strong {
+  font-weight: 600;
+}
+.chase li,
+.primary article {
+  padding-block: 17px;
+}
+.primary article + article {
+  border-top: 1px solid var(--border);
+}
+.primary > .panel:only-child {
+  grid-column: 1/-1;
+}
+.primary article p,
+.primary .panel > p:not(.eyebrow, .notice, .alert) {
+  font-size: 14px;
+  color: #b4c3d3;
+}
+tbody tr {
+  transition: background 0.16s;
+}
+tbody tr:hover {
+  background: #18283b;
+}
+.buyer {
+  color-scheme: light;
+  background: linear-gradient(140deg, #d9f5ed, #f2f5fa);
+  min-height: 100svh;
+}
+.buyer main {
+  padding: clamp(18px, 5vw, 40px);
+  border-color: #d2e4df;
+  box-shadow: 0 20px 60px #103e3210;
+  border-radius: 20px;
+}
+.buyer dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 24px 0;
+  padding: 20px 0;
+  border-block: 1px dashed #bbcec8;
+  font-size: 14px;
+}
+.buyer dd {
+  text-align: right;
+  margin: 0;
+}
+.buyer h2 {
+  font-size: clamp(22px, 5vw, 30px);
+  letter-spacing: -0.045em;
+}
+.buyer input {
+  background: #f5f9fa;
+  border-color: #c5d7d4;
+  color: #14352d;
+  padding: 14px;
+}
+.buyer button {
+  width: 100%;
+  background: #12624f;
+  color: white;
+  border: 0;
+  margin-top: 6px;
+}
+.buyer summary {
+  padding: 10px 0;
+}
+@media (max-width: 600px) {
+  .metrics article span {
+    font-size: 12px;
+  }
+  .metrics article:first-child:after {
+    display: none;
+  }
+  .judgeTools form:first-of-type {
+    margin: 0;
+  }
+  .heading .tools {
+    gap: 12px;
+  }
+  .tools button,
+  .tools a,
+  nav a {
+    min-height: 44px;
+  }
+}
+@media print {
+  .buyer form,
+  .buyer details {
+    display: none;
+  }
+  .buyer main {
+    box-shadow: none;
+  }
+}
+#paths,
+.discount-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 18px 0;
+}
+#paths button {
+  display: block;
+  text-align: left;
+  white-space: normal;
+  min-width: 0;
+  color: inherit;
+  padding: 13px;
+  background: #0a1320;
+  border-left: 3px solid #85afff;
+  border-radius: 6px;
+  transition: transform 0.2s;
+}
+#paths button:nth-child(2) {
+  border-color: #43ddba;
+}
+#paths button:last-child {
+  border-color: #f2bf74;
+}
+#paths span,
+#paths small {
+  display: block;
+  font-size: 12px;
+  color: #adbed2;
+}
+#paths strong {
+  display: block;
+  font-size: clamp(17px, 1.6vw, 28px);
+  letter-spacing: -0.04em;
+  margin: 6px 0;
+  overflow-wrap: anywhere;
+}
+#paths button:hover {
+  transform: translateY(-3px);
+}
+#discount output,
+.coverage {
+  color: #7be4c5;
+}
+#discount output {
+  display: block;
+  padding: 16px;
+  background: #0a1621;
+  border-radius: 9px;
+  line-height: 1.7;
+}
+@media (max-width: 650px) {
+  .discount-fields {
+    grid-template-columns: 1fr;
+  }
+  #paths {
+    gap: 4px;
+  }
+  #paths button {
+    padding: 7px;
+  }
+  #paths strong {
+    font-size: 14px;
+  }
+  #paths small,
+  #paths span {
+    font-size: 10px;
+  }
+}
+
+.position {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 7% 5%, #12483f88, transparent 58%),
+    linear-gradient(114deg, #0e2229, #101b2e);
+  border: 1px solid #2c4853;
+  border-radius: 18px;
+  margin: 16px 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  font-variant-numeric: tabular-nums;
+}
+.position:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(#a6f3df26 1px, transparent 1px);
+  background-size: 13px 13px;
+  mask-image: linear-gradient(100deg, #000, transparent 45%);
+}
+.positionMain,
+.funding {
+  align-self: center;
+  padding: 24px;
+  min-width: 0;
+}
+.positionMain {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.positionMain h1,
+.positionMain h2 {
+  font-size: clamp(23px, 2vw, 36px);
+  letter-spacing: -0.045em;
+  line-height: 1.15;
+  margin: 9px 0 12px;
+  overflow-wrap: anywhere;
+}
+.positionMain p {
+  margin: 0;
+  color: #95ddcf;
+}
+.positionMain a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+.positionMain a svg {
+  width: 15px;
+  height: 15px;
+}
+.dial {
+  width: clamp(102px, 9vw, 150px);
+  aspect-ratio: 1;
+  position: relative;
+  flex: none;
+  display: grid;
+  place-content: center;
+  text-align: center;
+}
+.dial svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  fill: none;
+  stroke-width: 8;
+  stroke: #365059;
+}
+.dial .arc {
+  stroke-linecap: round;
+  stroke: #54ebc4;
+  filter: drop-shadow(0 0 4px #31f1b94a);
+}
+.dial b {
+  font-size: clamp(16px, 1.43vw, 22px);
+  letter-spacing: -0.04em;
+}
+.dial small,
+.fundValues small {
+  color: #b3cbd7;
+  font-size: 12px;
+}
+.fundingDate,
+.positionFoot {
+  display: flex;
+  justify-content: space-between;
+  gap: 9px;
+  flex-wrap: wrap;
+  align-items: center;
+  font-size: 13px;
+  color: #abc1d2;
+}
+.fundingDate b,
+.positionFoot b {
+  color: white;
+}
+.fundBar {
+  display: flex;
+  background: repeating-linear-gradient(125deg, #e47982 0 4px, #b25a68 4px 8px);
+  border-radius: 5px;
+  height: 13px;
+  overflow: hidden;
+  margin: 15px 0;
+}
+.fundBar.empty {
+  background: #324258;
+}
+.fundValues {
+  display: flex;
+  justify-content: space-between;
+  gap: 7px;
+}
+.fundValues > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.fundValues strong {
+  display: block;
+  font-size: clamp(16px, 1.4vw, 22px);
+  margin-top: 3px;
+  letter-spacing: -0.035em;
+}
+.fundValues small:before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: #54ebc4;
+  margin-right: 6px;
+}
+.fundValues div:nth-child(2) small:before {
+  background: #87acff;
+}
+.fundValues div:last-child small:before {
+  background: #f48a96;
+}
+.positionFoot {
+  grid-column: 1/-1;
+  padding: 13px 26px;
+  border-top: 1px solid #c6f8ed18;
+  background: #050f1c40;
+}
+.positionFoot a:not(:last-child) {
+  color: #b6c6da;
+  font-weight: 400;
+}
+.positionFoot b {
+  margin-left: 5px;
+}
+.positionFoot a:hover {
+  text-decoration: underline;
+}
+.previewPlan {
+  border: 1px solid #2a4457;
+  background: #0a1523;
+  padding: 12px;
+  border-radius: 10px;
+}
+.previewPlan output {
+  display: block;
+  margin: 6px 0 10px;
+  font-weight: 700;
+  color: #60edcb;
+}
+.previewPlan button:disabled {
+  opacity: 0.55;
+}
+.chase-title label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: white;
+  font-weight: 650;
+  cursor: pointer;
+}
+.chase-title input {
+  margin: 0;
+  width: 16px;
+  height: 16px;
+  accent-color: #4eeac1;
+  flex: none;
+}
+.chase li:has(:checked) {
+  background: #3ae7b50b;
+}
+@keyframes sweepFunds {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes sweepDial {
+  from {
+    stroke-dasharray: 0 100;
+  }
+}
+@keyframes settlePanel {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .position,
+  .primary > .panel {
+    animation: settlePanel 0.42s ease-out both;
+  }
+  .primary > .panel:nth-child(2) {
+    animation-delay: 0.09s;
+  }
+  .fundBar {
+    animation: sweepFunds 1s cubic-bezier(0.18, 0.78, 0.27, 1) both;
+  }
+  .dial .arc {
+    animation: sweepDial 1.2s cubic-bezier(0.18, 0.78, 0.27, 1) both;
+  }
+}
+@media (max-width: 1150px) {
+  .position {
+    grid-template-columns: 1fr;
+  }
+  .positionMain,
+  .funding {
+    padding: 16px 20px;
+  }
+  .funding {
+    padding-top: 0;
+  }
+}
+@media (max-width: 600px) {
+  .positionMain,
+  .funding,
+  .positionFoot {
+    padding: 14px;
+  }
+  .funding {
+    padding-top: 0;
+  }
+  .positionMain {
+    gap: 10px;
+  }
+  .dial {
+    width: 90px;
+  }
+  .dial b {
+    font-size: 14px;
+  }
+  .positionMain h1,
+  .positionMain h2 {
+    font-size: 21px;
+  }
+  .fundValues strong {
+    font-size: 14px;
+  }
+  .fundValues small {
+    font-size: 11px;
+  }
+  .positionFoot {
+    font-size: 12px;
+  }
+}

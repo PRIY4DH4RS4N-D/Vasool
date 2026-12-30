@@ -43,6 +43,13 @@ def post_receipt(conn, token, total, parts, origin, *, after=None):
                 "INSERT INTO allocations VALUES(?,?,?,?)",
                 (g.workspace, token, ref, amount),
             )
+            conn.execute(
+                """UPDATE judge_message SET status=CASE WHEN
+                (SELECT remaining FROM invoices WHERE workspace=? AND reference=?)=0 THEN 'Paid'
+                WHEN status='Scheduled' THEN 'Cancelled' ELSE 'Cooldown' END
+                WHERE workspace=? AND reference=?""",
+                (g.workspace, ref, g.workspace, ref),
+            )
         if after:
             after(conn)
         audit(conn, f"{origin} · {total} paise · {len(parts)} allocations")

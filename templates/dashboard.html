@@ -2,17 +2,15 @@
 {% macro csrf() %}<input type="hidden" name="csrf" value="{{ session.csrf }}">{% endmacro %}
 {% block content %}
 {% if g.judge %}{% include "judge_today.html" %}
-{% elif not config.PUBLIC_DEMO %}<form method="post" action="/judge/start">{{csrf()}}<button>Start Judge demo</button></form>{% endif %}
+{% else %}
 <div class="heading">
-  <div><p class="eyebrow">{{g.org or 'Greenfield Electricals'}}</p><h1>Cash overview</h1></div>
-  <span class="date">{{ today.strftime('%d %b %Y') }} · Forecast date</span>
+  <div><p class="eyebrow">{{ today.strftime('%d %b %Y') }} · Forecast date</p><h1>Cash overview</h1></div>
+  <div class="tools"><a href="/product" class="tour"><i data-lucide="circle-play"></i> Product tour</a>
+  {% if (not config.PUBLIC_DEMO or config.HOSTED_SAMPLE) %}<form method="post" action="/judge/start">{{csrf()}}<button>Start Judge demo <i data-lucide="arrow-up-right"></i></button></form>{% endif %}</div>
 </div>
-<section class="metrics" aria-label="Cash summary">
-  <article><span>Available cash</span><strong>{{ opening|money }}</strong></article>
-  <article><span>Outstanding receivables</span><strong>{{ receivables|money }}</strong></article>
-  <article><span>Lowest projected balance</span><strong {% if lowest < 0 %}class="negative"{% endif %}>{{ lowest|money }}</strong></article>
-</section>
-<div class="overview primary">
+{% endif %}
+{% if not g.judge %}{% include "position.html" %}{% endif %}
+<div class="overview primary section" {% if not g.judge %}id="priorities"{% endif %}>
 <section class="panel">
 {% if not g.judge %}{% include "visual.html" %}{% endif %}
     <details><summary>Daily forecast values</summary><div class="scroll"><table>
@@ -20,18 +18,22 @@
       <tbody>{% for day, balance in timeline %}<tr><td>{{ day.strftime('%d %b %Y') }}</td><td>{{ balance|money }}</td></tr>{% endfor %}</tbody>
     </table></div></details>
   </section>
-  <section class="panel">
+  {% if not g.judge %}<section class="panel">
     <p class="eyebrow">COLLECTION PRIORITIES</p>
-{% if gap %}<p class="alert"><b>{{ gap[1]|money }} projected shortfall</b> on {{ gap[0].strftime('%d %b') }}</p>{% else %}<p class="notice">Cash stays at or above zero over the forecast period.</p>{% endif %}<h2>Follow up first</h2>
+{% if gap %}<p class="muted">{{gap[1]|money}} projected shortfall · {{deadline.strftime("%d %b")}}</p>{% else %}<p class="notice">Cash stays at or above zero over the forecast period.</p>{% endif %}<h2>Follow up first</h2>
     {% if chase %}
-    <p class="muted">Prioritized by outstanding value and how close payment is to the shortage date.</p>
+    <p class="muted">Ranked by potential coverage and days after the deadline. Earlier payment depends on the buyer.</p>
+    <form action="/twin" id="coveragePlan" data-gap="{{gap[1]}}">
+    <div class="previewPlan"><small>What if selected invoices arrive by {{deadline.strftime('%d %b')}}?</small>
+    <output aria-live="polite">{{gap[1]|money}} still needed</output>
+    <button type="submit" class="secondary" disabled>Try in Digital Twin ↗</button></div>
     <ol class="chase">{% for item in chase[:5] %}
-      <li><div class="chase-title"><b>{{ item.customer }}</b><b>{{ item.remaining|money }}</b></div>
-        <p>Expected {{ item.expected.strftime('%d %b') }}, {{ (item.expected - gap[0]).days }} days after the gap.</p>
+      <li><div class="chase-title"><label><input type="checkbox" name="delay:{{item.reference}}" value="{{(deadline-item.expected).days}}" data-amount="{{item.remaining}}">{{item.customer}}</label><b>{{ item.remaining|money }}</b></div>
+        <p>Expected {{ item.expected.strftime('%d %b') }}, {{ (item.expected - gap[0]).days }} days after {{gap[0].strftime('%d %b')}}. {{item.reason}}</p><p class='coverage'>{{'Could cover the full gap' if item.remaining>=gap[1] else 'Could cover ' ~ (item.remaining|money)}} if received by the deadline.</p>
         <a href="{{ url_for('reminder', ref=item.reference) }}">Review reminder →</a></li>
-    {% endfor %}</ol>
-    {% else %}<p class="muted">{% if gap %}No open invoices are expected after the shortage date.{% else %}The forecast shows no shortage that needs an early collection.{% endif %}</p>{% endif %}
-  </section>
+    {% endfor %}</ol></form>
+    {% else %}<p class="muted">{% if gap %}No eligible invoices are expected after the shortage date.{% else %}The forecast shows no shortage that needs an early collection.{% endif %}</p>{% endif %}
+  </section>{% endif %}
 </div>
 <section class="panel section" id="invoices">
   <p class="eyebrow">RECEIVABLES</p><h2>Invoices</h2><label>Search invoices<input id="search" type="search" placeholder="Customer or reference"></label>

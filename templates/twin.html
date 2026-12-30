@@ -7,13 +7,13 @@
 <label>Saved scenarios<select id="cases"></select></label>
 <button id="loadCase">Load</button> <button id="renameCase">Rename to entered name</button>
 <p role="status" id="feedback"></p></details>
-<form id="scenario" data-scope="{{session.csrf|truncate(16,true,'')}}"><label>Starting cash ₹<input name="cash" placeholder="Keep current balance" value="{{request.args.get('cash','')}}"></label>
+<form id="scenario" data-today="{{today}}" data-scope="{{session.csrf|truncate(16,true,'')}}"><input type="hidden" name="days" value="{{horizon}}"><label>Starting cash ₹<input name="cash" placeholder="Keep current balance" value="{{request.args.get('cash','')}}"></label>
 {% for e in expenses if e.id %}<div class="actions"><label>{{e.name}} · amount ₹<input name="cost:{{e.id}}" value="{{request.args.get('cost:'~e.id,'')}}" placeholder="{{e.amount|money}}"></label><label>Payment date<input type="date" name="due:{{e.id}}" value="{{e.due}}"></label></div>{% endfor %}<div class="actions">
-{% for i in items %}<label>{{i.reference}} · collection ₹<input name="collect:{{i.reference}}" value="{{request.args.get('collect:'~i.reference,'')}}" placeholder="{{i.remaining|money}}"></label><label>{{i.customer}} · {{i.reference}} · shift days<input type="number" min="-365" max="365" name="delay:{{i.reference}}" value="{{i.delay}}"></label>{% endfor %}
+{% for i in items %}<label>{{i.reference}} · collection ₹<input name="collect:{{i.reference}}" value="{{request.args.get('collect:'~i.reference,'')}}" placeholder="{{i.remaining|money}}"></label><label>{{i.customer}} · {{i.reference}} · collection date<input type="date" class="receipt-date" data-base="{{i.base_expected}}" value="{{i.expected}}"></label><label>Shift days · {{i.reference}}<input type="number" min="-365" max="365" name="delay:{{i.reference}}" value="{{i.delay}}"></label>{% endfor %}
 <label>Cash buffer ₹<input name="buffer" value="{{request.args.get('buffer',0)}}"></label>
 <label>Extra expense ₹<input name="expense" value="{{request.args.get('expense',0)}}"></label>
 <label>Expense date<input type="date" name="day" value="{{day}}"></label></div>
 <button>Compare paths</button> <a href="/twin">Reset</a></form></section>
-<section class="panel section"><h2>{{lines[1]|min|money}} minimum · {{lines[1]|select('lt',buffer)|list|length}} days below buffer</h2>
+<section class="panel section" id="comparison"><p class="eyebrow">Last submitted comparison · Submit the scenario to refresh this table</p><h2>{{lines[1]|min|money}} minimum · {{lines[1]|select('lt',buffer)|list|length}} days below buffer</h2>
 <div class="scroll"><table><tr><th>Day / events</th><th>Original</th><th>Early</th><th>Expected</th><th>Late</th><th>Change</th></tr>
 {% for d,value in base %}{% set n=loop.index0 %}<tr><td>{{d}}{% for i in items if i.expected==d %}<small>{{i.reference}} +{{i.remaining|money}}</small>{% endfor %}{% for e in expenses if e.due==d or (d==today and e.due<today) %}<small>{{e.name}} −{{e.amount|money}}</small>{% endfor %}</td><td>{{value|money}}</td>{% for line in lines %}<td class="{{'negative' if line[n]<buffer}}">{{line[n]|money}}</td>{% endfor %}<td>{{(lines[1][n]-value)|money}}</td></tr>{% endfor %}</table></div></section>{% endblock %}

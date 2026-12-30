@@ -99,7 +99,8 @@ def invoice_values(data, today):
 
 def create_app(config=None):
     app = Flask(__name__)
-    Path(app.instance_path).mkdir(exist_ok=True)
+    if not (config or {}).get("DATABASE"):
+        Path(app.instance_path).mkdir(exist_ok=True)
     secret = os.getenv("VASOOL_SECRET")
     secure = os.getenv("VASOOL_HTTPS") == "1"
     if secure and not secret:
@@ -301,11 +302,9 @@ def create_app(config=None):
 
     @app.get("/twin")
     def twin():
-        items = [
-            i
-            for i in invoices()
-            if i["remaining"] and (not g.judge or i["state"] != "Dispute")
-        ]
+        # Keep invoice balances and posted receipts in one SQLite snapshot.
+        db().execute("BEGIN")
+        items = [i for i in invoices() if i["remaining"] and i["state"] != "Dispute"]
         expenses = [
             dict(r)
             for r in db().execute(
@@ -343,6 +342,7 @@ def create_app(config=None):
             shift = int(request.args.get("delay:" + item["reference"], 0))
             if abs(shift) > 365:
                 abort(400)
+            item["base_expected"] = item["expected"]
             item["delay"] = shift
             item["expected"] = max(g.today, item["expected"] + timedelta(days=shift))
         rows = []
@@ -371,6 +371,7 @@ def create_app(config=None):
                 original=original,
                 dates=[d.isoformat() for d, _ in base],
                 baseline=[v for _, v in base],
+                horizon=horizon,
                 lines=rows,
                 invoices=[
                     dict(
@@ -394,7 +395,9 @@ def create_app(config=None):
             )
         return render_template(
             "twin.html",
+            opening=original,
             base=base,
+            horizon=horizon,
             lines=rows,
             items=items,
             expenses=expenses,
@@ -405,6 +408,8 @@ def create_app(config=None):
 
     @app.get("/")
     def dashboard():
+        # Keep invoice balances and posted receipts in one SQLite snapshot.
+        db().execute("BEGIN")
         items = invoices()
         payables = [
             dict(row)
@@ -432,11 +437,11 @@ def create_app(config=None):
             )
             .fetchall()
         )
-        eligible = [i for i in items if not g.judge or i["state"] != "Dispute"]
+        eligible = [i for i in items if i["state"] != "Dispute"]
         timeline, gap = forecast(g.today, opening, eligible, payables)
-        deadline = g.today
+        deadline = gap[0] if gap else timeline[-1][0]
         recommendations = (
-            round2.plans(items, deadline, max(0, -timeline[0][1])) if g.judge else None
+            round2.plans(items, deadline, gap[1] if gap else 0) if g.judge else None
         )
         due_in = sum(i["remaining"] for i in eligible if i["expected"] <= deadline)
         due_out = sum(i["amount"] for i in payables if i["due"] <= deadline)
@@ -457,6 +462,10 @@ def create_app(config=None):
             today=g.today,
             timeline=timeline,
             recommendations=recommendations,
+            deadline=deadline,
+            coverage=(
+                min(10000, (opening + due_in) * 10000 // due_out) if due_out else 10000
+            ),
             due_in=due_in,
             due_out=due_out,
             gap=gap,
@@ -588,7 +597,21 @@ def create_app(config=None):
             abort(404, "Open invoice unavailable.")
         action = secrets.token_hex(20)
         session["payment_action"] = [reference, action]
-        return render_template("reminder.html", invoice=invoice, action=action)
+        responses = 0
+        if g.judge and invoice.get("buyer"):
+            responses = (
+                db()
+                .execute(
+                    """SELECT count(DISTINCT r.reference)
+                FROM judge_report r JOIN judge_invoice j USING(workspace,reference)
+                WHERE r.workspace=? AND j.buyer=?""",
+                    (g.workspace, invoice["buyer"]),
+                )
+                .fetchone()[0]
+            )
+        return render_template(
+            "reminder.html", invoice=invoice, action=action, responses=responses
+        )
 
     @app.errorhandler(ValueError)
     def validation(error):

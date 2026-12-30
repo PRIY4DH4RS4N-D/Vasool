@@ -1,0 +1,29 @@
+<section class="position" aria-label="Cash coverage through {{deadline}}">
+  <div class="positionMain">
+    <div class="dial">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <circle cx="60" cy="60" r="50" />
+        <circle class="arc" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="{{coverage/100}} 100"/>
+      </svg>
+      <b>{{'%g'|format(coverage/100)}}%</b><small>covered</small>
+    </div>
+    <div><p class="eyebrow">{{'First cash gap' if gap else 'Today’s projected close'}} · {{today.year if not gap else deadline.year}}</p>
+    <{{'h1' if g.judge else 'h2'}}>{% if gap %}{{gap[1]|money}} short on {{deadline.strftime('%d %b')}}{% else %}{{timeline[0][1]|money}} projected close{% endif %}</{{'h1' if g.judge else 'h2'}}>
+    <a href="{{'#priorities' if gap else '/twin'}}">{{'Review collections' if gap else 'Explore scenarios'}} <i data-lucide="arrow-down-right"></i></a></div>
+  </div>
+  <div class="funding">
+    <div class="fundingDate">Funding through {{deadline.strftime('%d %b %Y')}} <b>{{due_out|money}} due</b></div>
+    <svg class="fundBar {{'empty' if not due_out}}" width="100%" height="13" aria-hidden="true">
+      {% if due_out %}
+      <rect width="{{coverage/100}}%" height="13" fill="#87acff"/>
+      <rect width="{{[100,opening*100/due_out]|min}}%" height="13" fill="#54ebc4"/>
+      {% endif %}
+    </svg>
+    <div class="fundValues">
+    {% for title,value in [('Available cash',opening),('Expected receipts',due_in),('Shortfall',gap[1] if gap else 0)] %}
+    <div><small>{{title}}</small><strong>{{value|money}}</strong></div>
+    {% endfor %}
+    </div>
+  </div>
+  <div class="positionFoot"><a href="#invoices">Outstanding receivables <b>{{receivables|money}}</b></a><a href="/twin">30-day minimum <b>{{lowest|money}}</b></a><a href="#payables">Manage payables ↗</a></div>
+</section>

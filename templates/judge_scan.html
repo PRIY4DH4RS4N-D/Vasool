@@ -1,6 +1,10 @@
 {% extends "base.html" %}{% from "forms.html" import token with context %}
 {% block content %}<h1>{{'Review scan' if key else 'Scan invoice'}}</h1>
-{% if not key %}<p>PDF, JPEG or PNG up to 10 MB. Up to five PDF pages. Processing runs locally.</p>
+{% if not key and config.HOSTED_SAMPLE %}
+<p>Hosted preview · Review OCR results previously extracted from this synthetic sample. Run locally to scan your own invoices.</p>
+<a href="/judge/sample">Download sample invoice</a>
+<form method="post">{{token()}}<button>Review sample OCR</button></form>
+{% elif not key %}<p>PDF, JPEG or PNG up to 10 MB. Up to five PDF pages. Processing runs locally.</p>
 <a href="/judge/sample">Download fictional sample</a>
 <form class="panel" method="post" enctype="multipart/form-data">{{token()}}<label>Invoice document<input name="document" type="file" accept="application/pdf,image/jpeg,image/png" required></label><button>Read document</button></form>
 {% else %}<div class="overview"><section><img class="scan-preview" src="/judge/preview/{{key}}" alt="First page of the uploaded invoice"><details><summary>Recognized text</summary><pre>{{source}}</pre></details></section>
