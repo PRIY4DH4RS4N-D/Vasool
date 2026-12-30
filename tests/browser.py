@@ -68,7 +68,12 @@ class Browser(unittest.TestCase):
                     page.locator("#loadCase").click()
                     page.locator('[name="expense"]').fill("5000")
                     page.get_by_text("Compare paths").click()
-                    page.get_by_text("Scenario expense").first.wait_for()
+                    # The chart also lists this expense in a collapsed details panel.
+                    row = page.locator("#comparison tbody tr").filter(
+                        has_text="Scenario expense"
+                    )
+                    row.wait_for(state="visible")
+                    self.assertEqual(row.locator("td").last.inner_text(), "−₹5,000")
                     page.goto(url)
                     for buyer in ["Sri Murugan", "Kavya"]:
                         page.locator(".chase li").filter(has_text=buyer).get_by_role(
